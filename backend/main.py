@@ -1,93 +1,289 @@
 import io
 from pathlib import Path
 
-import numpy as np
-import torch
 from fastapi import FastAPI, File, UploadFile, HTTPException
 from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
-from PIL import Image
+from PIL import Image, ImageOps, UnidentifiedImageError
 
-# EDIT 1 of 2: change YourModelClass to the class name in model_def.py
-from model_def import YourModelClass
+from pillow_heif import register_heif_opener
+
+
+# ==========================================
+# CONFIGURATION
+# ==========================================
 
 BASE_DIR = Path(__file__).resolve().parent
-FRONTEND_DIR = BASE_DIR.parent / "frontend"
-WEIGHTS_PATH = BASE_DIR / "weights" / "best_model.pth"
 
-# EDIT 2 of 2: if your model returns several outputs (a tuple), set the index
-# of the enhanced image. Zero-DCE returns 3 outputs and the result is index 1.
-# If your model returns just one image, leave this as None.
-OUTPUT_INDEX = None
+FRONTEND_DIR = BASE_DIR.parent / "frontend"
 
 MAX_SIZE_MB = 10
-MAX_SIDE = 1600  # longest side is reduced to this to avoid running out of memory
-DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-app = FastAPI(title="Low-Light Enhancement")
+MAX_SIDE = 1600
 
-# ---------------------------------------------------------------
-# Load the model once, when the server starts
-# ---------------------------------------------------------------
-model = YourModelClass()  # add constructor arguments here if your model needs any
-state = torch.load(WEIGHTS_PATH, map_location=DEVICE)
-# If you saved a full checkpoint dictionary, uncomment the next line:
-# state = state["model_state_dict"]
-model.load_state_dict(state)
-model.to(DEVICE)
-model.eval()
+Image.MAX_IMAGE_PIXELS = 40_000_000
+
+SUPPORTED_FORMATS = {
+    "JPEG",
+    "PNG",
+    "HEIF",
+    "HEIC",
+}
 
 
-def preprocess(img: Image.Image) -> torch.Tensor:
-    """PIL image -> tensor (1, 3, H, W) with values in [0, 1]."""
-    w, h = img.size
-    scale = min(1.0, MAX_SIDE / max(w, h))
+# ==========================================
+# ENABLE HEIC / HEIF SUPPORT
+# ==========================================
+
+register_heif_opener()
+
+
+# ==========================================
+# FASTAPI APPLICATION
+# ==========================================
+
+app = FastAPI(
+    title="CISC Enlighten",
+    description="Low-Light Image Enhancement",
+    version="1.0.0"
+)
+
+
+# ==========================================
+# READ AND VALIDATE UPLOADED IMAGE
+# ==========================================
+
+async def read_image(image: UploadFile) -> Image.Image:
+
+    data = await image.read(
+        MAX_SIZE_MB * 1024 * 1024 + 1
+    )
+
+    if not data:
+
+        raise HTTPException(
+            status_code=400,
+            detail="The uploaded file is empty."
+        )
+
+    if len(data) > MAX_SIZE_MB * 1024 * 1024:
+
+        raise HTTPException(
+            status_code=413,
+            detail=f"File exceeds {MAX_SIZE_MB} MB."
+        )
+
+    try:
+
+        with Image.open(io.BytesIO(data)) as img:
+
+            image_format = img.format
+
+            if image_format not in SUPPORTED_FORMATS:
+
+                raise HTTPException(
+                    status_code=400,
+                    detail=(
+                        "Unsupported image format. "
+                        "Upload JPG, PNG, HEIC or HEIF."
+                    )
+                )
+
+            if img.width * img.height > Image.MAX_IMAGE_PIXELS:
+
+                raise HTTPException(
+                    status_code=413,
+                    detail="Image dimensions are too large."
+                )
+
+            # Correct image orientation.
+            img = ImageOps.exif_transpose(img)
+
+            # Convert HEIC, HEIF, PNG and JPG to RGB.
+            img = img.convert("RGB")
+
+            return img
+
+    except HTTPException:
+
+        raise
+
+    except Image.DecompressionBombError:
+
+        raise HTTPException(
+            status_code=413,
+            detail="Image dimensions are too large."
+        )
+
+    except UnidentifiedImageError:
+
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                "The uploaded file could not be identified "
+                "as a supported image."
+            )
+        )
+
+    except Exception as error:
+
+        print("Image decoding error:", repr(error))
+
+        raise HTTPException(
+            status_code=400,
+            detail=f"Image decoding failed: {error}"
+        )
+
+
+# ==========================================
+# RESIZE IMAGE
+# ==========================================
+
+def resize_image(img: Image.Image) -> Image.Image:
+
+    width, height = img.size
+
+    scale = min(
+        1.0,
+        MAX_SIDE / max(width, height)
+    )
+
     if scale < 1.0:
-        img = img.resize((int(w * scale), int(h * scale)), Image.LANCZOS)
-    arr = np.asarray(img).astype(np.float32) / 255.0
-    # If you used Normalize(mean, std) during training, apply it here too.
-    tensor = torch.from_numpy(arr).permute(2, 0, 1).unsqueeze(0)
-    return tensor.to(DEVICE)
+
+        new_width = max(1, int(width * scale))
+
+        new_height = max(1, int(height * scale))
+
+        img = img.resize(
+            (new_width, new_height),
+            Image.Resampling.LANCZOS
+        )
+
+    return img
 
 
-def postprocess(out: torch.Tensor) -> Image.Image:
-    """Model output tensor -> PIL image."""
-    # If you normalized in training, reverse it before this line.
-    out = out.squeeze(0).clamp(0, 1).permute(1, 2, 0).cpu().numpy()
-    return Image.fromarray((out * 255).astype(np.uint8))
+# ==========================================
+# RETURN PNG IMAGE
+# ==========================================
 
+def png_response(img: Image.Image) -> Response:
+
+    buffer = io.BytesIO()
+
+    img.save(
+        buffer,
+        format="PNG"
+    )
+
+    return Response(
+        content=buffer.getvalue(),
+        media_type="image/png"
+    )
+
+
+# ==========================================
+# PREVIEW ENHANCEMENT
+# ==========================================
+
+def preview_enhance(img: Image.Image) -> Image.Image:
+
+    gamma = 0.45
+
+    lookup_table = [
+
+        min(
+            255,
+            int(255 * ((value / 255) ** gamma))
+        )
+
+        for value in range(256)
+
+    ]
+
+    # Apply gamma correction to RGB channels.
+    enhanced = img.point(lookup_table * 3)
+
+    return enhanced
+
+
+# ==========================================
+# HEALTH CHECK
+# ==========================================
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "device": str(DEVICE)}
 
+    return {
+
+        "status": "ok",
+
+        "device": "cpu",
+
+        "heic_support": True,
+
+        "mode": "preview"
+
+    }
+
+
+# ==========================================
+# HEIC / HEIF CONVERSION ENDPOINT
+# ==========================================
+
+@app.post("/convert")
+async def convert_image(
+    image: UploadFile = File(...)
+):
+
+    img = await read_image(image)
+
+    img = resize_image(img)
+
+    return png_response(img)
+
+
+# ==========================================
+# IMAGE ENHANCEMENT ENDPOINT
+# ==========================================
 
 @app.post("/enhance")
-async def enhance(image: UploadFile = File(...)):
-    if image.content_type not in ("image/jpeg", "image/png"):
-        raise HTTPException(400, "Only JPG and PNG images are supported.")
+async def enhance(
+    image: UploadFile = File(...)
+):
 
-    data = await image.read()
-    if len(data) > MAX_SIZE_MB * 1024 * 1024:
-        raise HTTPException(413, f"File exceeds {MAX_SIZE_MB} MB.")
+    img = await read_image(image)
+
+    img = resize_image(img)
 
     try:
-        img = Image.open(io.BytesIO(data)).convert("RGB")
-    except Exception:
-        raise HTTPException(400, "The file could not be read as an image.")
 
-    x = preprocess(img)
+        # Temporary enhancement while the trained
+        # deep learning model is unavailable.
 
-    with torch.no_grad():
-        y = model(x)
-        if isinstance(y, (tuple, list)):
-            y = y[OUTPUT_INDEX if OUTPUT_INDEX is not None else 0]
+        enhanced = preview_enhance(img)
 
-    result = postprocess(y)
-    buf = io.BytesIO()
-    result.save(buf, format="PNG")
-    return Response(content=buf.getvalue(), media_type="image/png")
+        return png_response(enhanced)
+
+    except Exception as error:
+
+        print("Enhancement error:", repr(error))
+
+        raise HTTPException(
+            status_code=500,
+            detail=f"Image enhancement failed: {error}"
+        )
 
 
-# Serves the website. Keep this LAST so it does not block the routes above.
-app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
+# ==========================================
+# SERVE FRONTEND
+# KEEP THIS AT THE BOTTOM
+# ==========================================
+
+app.mount(
+    "/",
+    StaticFiles(
+        directory=FRONTEND_DIR,
+        html=True
+    ),
+    name="frontend"
+)

@@ -5,3 +5,4 @@ torch
 torchvision
 pillow
 numpy
+pillow-heif
