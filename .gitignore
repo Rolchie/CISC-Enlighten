@@ -1,0 +1,16 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+backend/weights/
+dataset/
+datasets/
+*.HEIC
+*.heic
+*.pth
+*.pt
+*.onnx
+*.h5
+.env
+.github/modernize/
+.gitignore-backup/
