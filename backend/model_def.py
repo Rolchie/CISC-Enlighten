@@ -1,32 +1,15 @@
 
-import os
-import gc
 import ctypes
-import sys
-import logging
+import gc
 import importlib.util
 import json
+import os
+import subprocess
+import sys
+import tempfile
 
 from pathlib import Path
 from threading import Lock
-
-
-# ==========================================
-# CPU MEMORY OPTIMIZATION
-# Must be configured before importing torch
-# ==========================================
-
-os.environ["OMP_NUM_THREADS"] = "1"
-
-os.environ["MKL_NUM_THREADS"] = "1"
-
-os.environ["ONEDNN_PRIMITIVE_CACHE_CAPACITY"] = "0"
-
-os.environ["DNNL_PRIMITIVE_CACHE_CAPACITY"] = "0"
-
-
-import torch
-
 from PIL import Image
 
 
@@ -36,25 +19,11 @@ from PIL import Image
 
 MODELS_DIR = Path(__file__).resolve().parent / "models"
 
-DEVICE = (
-    "cuda"
-    if torch.cuda.is_available()
-    else "cpu"
-)
-
-torch.set_num_threads(1)
-
-torch.set_num_interop_threads(1)
-
-
-# ==========================================
-# DEFAULT MODEL
-# ==========================================
+DEVICE = "cpu"
 
 DEFAULT_MODEL = "transformer"
 
 MODEL_INFO = {
-
     "gan": (
         "GAN",
         "01_GAN"
@@ -69,33 +38,18 @@ MODEL_INFO = {
         "Transformer_TGSAGC",
         "03_Transformer_TGSAGC"
     ),
-
 }
 
 _lock = Lock()
 
-logger = logging.getLogger(__name__)
-
 
 # ==========================================
-# RELEASE MEMORY
+# MEMORY CLEANUP
 # ==========================================
 
 def release_memory():
 
-    # Release unused Python objects.
-
     gc.collect()
-
-    # Release unused GPU memory when available.
-
-    if DEVICE == "cuda":
-
-        torch.cuda.empty_cache()
-
-    # Attempt to return unused CPU heap memory
-    # to the operating system.
-    # This is used on Linux-based Render servers.
 
     if sys.platform.startswith("linux"):
 
@@ -105,53 +59,14 @@ def release_memory():
                 "libc.so.6"
             ).malloc_trim
 
-            trim.argtypes = [
-                ctypes.c_size_t
-            ]
-
+            trim.argtypes = [ctypes.c_size_t]
             trim.restype = ctypes.c_int
 
             trim(0)
 
-        except (
-            OSError,
-            AttributeError
-        ):
+        except (OSError, AttributeError):
 
             pass
-
-
-# ==========================================
-# MEMORY MONITORING
-# ==========================================
-
-def log_memory(stage):
-
-    try:
-
-        with open(
-            "/proc/self/status",
-            encoding="utf-8"
-        ) as stats:
-
-            for line in stats:
-
-                if line.startswith("VmRSS:"):
-
-                    logger.info(
-                        "%s: %s",
-                        stage,
-                        line.strip()
-                    )
-
-                    break
-
-    except OSError:
-
-        # Linux memory monitoring is unavailable
-        # when running locally on Windows.
-
-        pass
 
 
 # ==========================================
@@ -165,167 +80,171 @@ def model_catalog():
     for key, (name, folder) in MODEL_INFO.items():
 
         selection_path = (
-
-            MODELS_DIR /
-
-            folder /
-
-            "selection.json"
-
+            MODELS_DIR / folder / "selection.json"
         )
 
         selection = json.loads(
-
             selection_path.read_text()
-
         )
 
         entries.append({
-
             "id": key,
-
             "name": name,
-
             "recommended": key == DEFAULT_MODEL,
-
             "validation": selection[
                 "validation_metrics"
             ]["common128"],
-
         })
 
     return entries
 
 
 # ==========================================
-# LOAD AND RUN SELECTED MODEL
+# TEMPORARY MODEL WORKER
 # ==========================================
 
-def _run_model(
+def run_worker(
     model_id,
-    image
+    input_path,
+    output_path
 ):
 
+    # Import PyTorch only inside the temporary
+    # worker, not inside the FastAPI server.
+
+    import torch
+
+    torch.set_num_threads(1)
+    torch.set_num_interop_threads(1)
+
     folder = (
-
-        MODELS_DIR /
-
-        MODEL_INFO[model_id][1]
-
+        MODELS_DIR / MODEL_INFO[model_id][1]
     )
 
-    spec = (
+    spec = importlib.util.spec_from_file_location(
+        "cisc_" + model_id + "_inference",
+        folder / "inference.py"
+    )
 
-        importlib.util.spec_from_file_location(
+    module = importlib.util.module_from_spec(spec)
 
-            "cisc_" + model_id + "_inference",
+    spec.loader.exec_module(module)
 
-            folder / "inference.py"
+    # Load the original trained model.
 
+    model = module.load_model(
+        device=DEVICE
+    )
+
+    model.eval()
+
+    # Read the prepared image.
+
+    with Image.open(input_path) as source:
+
+        image = source.convert("RGB")
+
+    # Execute the actual trained model.
+
+    with torch.inference_mode():
+
+        enhanced = module.enhance_image(
+            model,
+            image
         )
 
+    enhanced.save(
+        output_path,
+        format="PNG"
     )
-
-    module = (
-
-        importlib.util.module_from_spec(spec)
-
-    )
-
-    model = None
-
-    try:
-
-        # Load the original model inference script.
-
-        spec.loader.exec_module(module)
-
-        # Load only the selected trained model.
-
-        model = module.load_model(
-
-            device=DEVICE
-
-        )
-
-        model.eval()
-
-        # Run without gradient tracking.
-
-        with torch.inference_mode():
-
-            return module.enhance_image(
-
-                model,
-
-                image
-
-            )
-
-    finally:
-
-        # Remove model references after every
-        # enhancement instead of caching them.
-
-        del model
-
-        del module
 
 
 # ==========================================
-# MODEL ENHANCEMENT
+# ISOLATED MODEL ENHANCEMENT
 # ==========================================
 
 def enhance_with_model(
-
     model_id: str,
-
     image: Image.Image
-
 ) -> Image.Image:
 
     if model_id not in MODEL_INFO:
 
         raise ValueError(
-
             "Unknown enhancement model."
-
         )
 
-    # Prevent multiple model operations
-    # from running simultaneously.
+    # Allow only one inference worker at a time.
 
-    with _lock:
+    with _lock, tempfile.TemporaryDirectory() as temp:
 
-        # Clean memory before loading a model.
+        source = Path(temp) / "input.png"
+
+        target = Path(temp) / "output.png"
+
+        image.save(
+            source,
+            format="PNG"
+        )
 
         release_memory()
 
-        log_memory(
+        # Limit worker CPU and memory overhead.
 
-            "Before " + model_id
+        env = os.environ.copy()
 
-        )
+        env.update({
+            "OMP_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "ONEDNN_PRIMITIVE_CACHE_CAPACITY": "0",
+            "DNNL_PRIMITIVE_CACHE_CAPACITY": "0",
+            "MALLOC_ARENA_MAX": "2",
+        })
 
         try:
 
-            return _run_model(
+            # Start an independent Python process
+            # for each enhancement.
 
-                model_id,
+            subprocess.run(
 
-                image
+                [
+                    sys.executable,
+                    str(Path(__file__).resolve()),
+                    model_id,
+                    str(source),
+                    str(target)
+                ],
+
+                env=env,
+
+                check=True,
+
+                timeout=300
 
             )
+
+            # The worker has exited.
+            # Retrieve the enhanced result.
+
+            with Image.open(target) as result:
+
+                return result.convert("RGB")
 
         finally:
 
-            # Release model memory after every
-            # enhancement, including failed requests.
-
             release_memory()
 
-            log_memory(
 
-                "After " + model_id
+# ==========================================
+# WORKER ENTRY POINT
+# ==========================================
 
-            )
+if __name__ == "__main__":
+
+    run_worker(
+        sys.argv[1],
+        sys.argv[2],
+        sys.argv[3]
+    )
