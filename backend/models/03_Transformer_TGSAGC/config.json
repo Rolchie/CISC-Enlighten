@@ -1,0 +1,55 @@
+{
+  "model_name": "TG-SAGC",
+  "full_name": "Transformer-Guided Spatially Adaptive Gamma Correction",
+  "selected_epoch": 14,
+  "input_resolution": 256,
+  "output_resolution": 256,
+  "feature_resolution": 128,
+  "gamma_grid_resolution": 16,
+  "gamma_bounds": [
+    0.15,
+    0.85
+  ],
+  "input_range": [
+    0,
+    1
+  ],
+  "output_range": [
+    0,
+    1
+  ],
+  "color_space": "RGB",
+  "resize_method": "PIL Bicubic",
+  "exif_transpose": true,
+  "backbone": {
+    "in_channels": 3,
+    "out_channels": 3,
+    "n_feat": 40,
+    "stage": 1,
+    "num_blocks": [
+      1,
+      2,
+      2
+    ]
+  },
+  "external_pretraining": true,
+  "pretraining_source": "Retinexformer LOL-v2-real",
+  "manifest_sha256": "df8a4c9761da3c320913a32f7d25246532285d6cba3c875d911096db0b82c1b0",
+  "prepared_manifest_sha256": "ab16ad81d7c6b5a3f9c667920721184387cb2df0d1555d35d3115cb95e99b648",
+  "research_checkpoint_sha256": "de7aed04191ea8fac6f0ebbd962344db0ebf655f1a79b0fdad9a42ed2804e9fa",
+  "deployment_checkpoint_sha256": "6c5687245155c337e59e0dd2105c3f8837737459321964c402875ae00a27ede6",
+  "validation_metrics": {
+    "common128": {
+      "PSNR": 18.173113651574763,
+      "SSIM": 0.6768084066670116,
+      "L1_normalized": 0.19430307498792324
+    },
+    "native256": {
+      "PSNR": 17.822392999754943,
+      "SSIM": 0.7088078391261217,
+      "L1_normalized": 0.2020342124671471
+    }
+  },
+  "inference_precision": "FP32",
+  "test_accessed": false
+}

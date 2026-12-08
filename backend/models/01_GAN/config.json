@@ -1,0 +1,105 @@
+{
+  "experiment": "Stabilized Spatial Adaptive Gamma GAN",
+  "architecture": "U-Net illumination prediction with conditional PatchGAN discriminator",
+  "manifest_sha256": "df8a4c9761da3c320913a32f7d25246532285d6cba3c875d911096db0b82c1b0",
+  "prepared_manifest_sha256": "ab16ad81d7c6b5a3f9c667920721184387cb2df0d1555d35d3115cb95e99b648",
+  "model_source_sha256": "ec976ae4fea205e21b59a81cf730d2469e0ecd6d6da16337180882f96a5dd13c",
+  "evaluation_source_sha256": "749ce67254e5cf1bf21a9bd85df25f2d3e760973545e5e59b7656fe68afb4fa4",
+  "original_approved_pairs": 266,
+  "training_pairs": 172,
+  "validation_pairs": 41,
+  "reserved_test_pairs": 53,
+  "training_resolution": 256,
+  "native_evaluation_resolution": 256,
+  "common_evaluation_resolution": 128,
+  "input_range": [
+    -1,
+    1
+  ],
+  "output_range": [
+    -1,
+    1
+  ],
+  "seed": 6042,
+  "batch_size": 2,
+  "gradient_accumulation": 2,
+  "effective_batch_size": 4,
+  "maximum_epochs": 35,
+  "early_stopping_patience": 8,
+  "training_time_budget_seconds": 900,
+  "optimizer": "AdamW",
+  "generator_lr": 5e-05,
+  "discriminator_lr": 1e-05,
+  "optimizer_betas": [
+    0.5,
+    0.999
+  ],
+  "weight_decay": 0.0001,
+  "gradient_clip_norm": 1.0,
+  "precision": "AMP FP16",
+  "AMP_initial_scale": 1024.0,
+  "scheduler": "ReduceLROnPlateau",
+  "scheduler_factor": 0.5,
+  "scheduler_patience": 3,
+  "minimum_lr": 1e-07,
+  "gamma_baseline": 0.5,
+  "strongest_fixed_gamma": 0.5,
+  "initialization": "From scratch; exact gamma initialization",
+  "generator_parameters": 1228100,
+  "discriminator_parameters": 169569,
+  "augmentation": "Paired horizontal flipping when (epoch + batch_index) is even",
+  "loss_weights": {
+    "RGB_L1": 0.45,
+    "SSIM": 0.25,
+    "multiscale_exposure": 0.25,
+    "log_luminance_gradient": 0.02,
+    "adversarial": 0.005,
+    "gamma_smoothness": 0.03,
+    "gamma_spatial_deviation": 0.02
+  },
+  "exposure_pool_sizes": [
+    8,
+    16,
+    32
+  ],
+  "SSIM_window_size": 7,
+  "discriminator_loss": "Conditional BCEWithLogitsLoss",
+  "checkpoint_selection": "Dominance over fixed gamma baselines, then combined validation quality score",
+  "quality_score_scales": {
+    "PSNR": 3.0,
+    "SSIM": 0.1,
+    "L1_normalized": 0.1
+  },
+  "gamma_reference": {
+    "PSNR": 17.037831248416488,
+    "SSIM": 0.659926407220887,
+    "L1_normalized": 0.21524473588641096
+  },
+  "transformer_reference": {
+    "PSNR": 18.173113651574763,
+    "SSIM": 0.6768084066670116,
+    "L1_normalized": 0.19430307498792324
+  },
+  "gpu": "Tesla T4",
+  "torch": "2.14.1+cu130",
+  "cuda": "13.0",
+  "python": "3.13.16",
+  "synthetic_data": false,
+  "test_accessed": false,
+  "base_model_source_sha256": "84060c5ae6b7b13c642127b0a89a3215a79e4365c27f32f811d83af97d172bf2",
+  "feature_resolution": 128,
+  "gamma_grid_resolution": 16,
+  "gamma_bounds": [
+    0.15,
+    0.85
+  ],
+  "gamma_initial": 0.5,
+  "generator_trainable_parameters": 1227233,
+  "previous_gan_checkpoint_sha256": "fad647b7c27f343bbf109a78c153c8fcd1190ce7a0b517d568c45ff7af4d9fb0",
+  "enhancement_operator": "Spatial luminance gain with RGB ratio preservation and saturation protection",
+  "gamma_map_smoothness": "Total variation of 16x16 gamma grid",
+  "explicit_map_regularization": true,
+  "loss_policy": "Reduced adversarial pressure with explicit illumination regularization",
+  "spatial_deviation_penalty": "Mean squared deviation from per-image mean gamma",
+  "previous_adaptive_checkpoint_sha256": "8f47fe8b0bcc2d0a47848e1d55959633dec689d2f3793fcd1b7ef61de0a27c04"
+}

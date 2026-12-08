@@ -1,0 +1,58 @@
+{
+  "model_name": "Calibrated DG-SAGC",
+  "full_name": "Diffusion-Guided Spatially Adaptive Gamma Correction with Conservative Calibration",
+  "architecture": "Conditional spatial gamma-map DDPM",
+  "selected_epoch": 11,
+  "model_parameters": 399137,
+  "input_resolution": 256,
+  "output_resolution": 256,
+  "input_range": [
+    0,
+    1
+  ],
+  "output_range": [
+    0,
+    1
+  ],
+  "color_space": "RGB",
+  "resize_method": "PIL Bicubic",
+  "exif_transpose": true,
+  "gamma_grid_resolution": 16,
+  "gamma_bounds": [
+    0.15,
+    0.85
+  ],
+  "diffusion_timesteps": 200,
+  "noise_schedule": "cosine",
+  "sampling_steps": 20,
+  "sampling_method": "DDIM-style deterministic sampling",
+  "prediction_parameterization": "x0",
+  "calibration_alpha": 0.5,
+  "calibration_beta": 0.5,
+  "default_inference_seed": 6042,
+  "validation_seed_policy": "6042 + integer pair_id",
+  "inference_precision": "FP32",
+  "checkpoint_filename": "best_model.pth",
+  "source_filename": "model.py",
+  "external_pretraining": false,
+  "manifest_sha256": "df8a4c9761da3c320913a32f7d25246532285d6cba3c875d911096db0b82c1b0",
+  "research_checkpoint_sha256": "09bdd54fc346f4aca5721e107e7848b6c466806197c9b8680ad2faaebe0cbcf3",
+  "deployment_checkpoint_sha256": "dd285e4bc49aa65088d71ea199ee2237d853f46d9d300ecb50fed00b33cadbd9",
+  "model_source_sha256": "7ed51a381fea479f562f59ccd74b8d9bc166e6046aac0f99f1ea2974853f465c",
+  "validation_metrics": {
+    "common128": {
+      "PSNR": 17.78152359336984,
+      "SSIM": 0.6641601469458603,
+      "L1_normalized": 0.1984021098511975
+    },
+    "native256": {
+      "PSNR": 17.4771702107979,
+      "SSIM": 0.7040186495315738,
+      "L1_normalized": 0.20515295009060605
+    }
+  },
+  "gpu": "Tesla T4",
+  "torch": "2.14.1+cu130",
+  "cuda": "13.0",
+  "test_accessed": false
+}

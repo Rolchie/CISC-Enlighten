@@ -1,0 +1,25 @@
+{
+  "selected_model": "TG-SAGC",
+  "selected_epoch": 14,
+  "selection_split": "validation",
+  "manifest_sha256": "df8a4c9761da3c320913a32f7d25246532285d6cba3c875d911096db0b82c1b0",
+  "model_parameters": 1623622,
+  "trainable_parameters": 1622542,
+  "original_checkpoint_sha256": "de7aed04191ea8fac6f0ebbd962344db0ebf655f1a79b0fdad9a42ed2804e9fa",
+  "validation_metrics": {
+    "common128": {
+      "PSNR": 18.173113651574763,
+      "SSIM": 0.6768084066670116,
+      "L1_normalized": 0.19430307498792324
+    },
+    "native256": {
+      "PSNR": 17.822392999754943,
+      "SSIM": 0.7088078391261217,
+      "L1_normalized": 0.2020342124671471
+    }
+  },
+  "external_pretraining": true,
+  "additional_training": false,
+  "synthetic_training_photographs": false,
+  "test_accessed": false
+}

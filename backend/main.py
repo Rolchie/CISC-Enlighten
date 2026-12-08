@@ -1,289 +1,100 @@
 import io
+import logging
 from pathlib import Path
 
-from fastapi import FastAPI, File, UploadFile, HTTPException
+from fastapi import FastAPI, File, Form, UploadFile, HTTPException
 from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageOps, UnidentifiedImageError
-
 from pillow_heif import register_heif_opener
+from starlette.concurrency import run_in_threadpool
 
-
-# ==========================================
-# CONFIGURATION
-# ==========================================
+from model_def import DEVICE, DEFAULT_MODEL, MODEL_INFO, model_catalog, enhance_with_model
 
 BASE_DIR = Path(__file__).resolve().parent
-
 FRONTEND_DIR = BASE_DIR.parent / "frontend"
-
 MAX_SIZE_MB = 10
-
 MAX_SIDE = 1600
-
 Image.MAX_IMAGE_PIXELS = 40_000_000
-
-SUPPORTED_FORMATS = {
-    "JPEG",
-    "PNG",
-    "HEIF",
-    "HEIC",
-}
-
-
-# ==========================================
-# ENABLE HEIC / HEIF SUPPORT
-# ==========================================
-
+SUPPORTED_FORMATS = {"JPEG", "PNG", "HEIF", "HEIC"}
 register_heif_opener()
 
+app = FastAPI(title="CISC Enlighten", version="2.0.0")
+logger = logging.getLogger(__name__)
 
-# ==========================================
-# FASTAPI APPLICATION
-# ==========================================
-
-app = FastAPI(
-    title="CISC Enlighten",
-    description="Low-Light Image Enhancement",
-    version="1.0.0"
-)
-
-
-# ==========================================
-# READ AND VALIDATE UPLOADED IMAGE
-# ==========================================
 
 async def read_image(image: UploadFile) -> Image.Image:
-
-    data = await image.read(
-        MAX_SIZE_MB * 1024 * 1024 + 1
-    )
-
+    data = await image.read(MAX_SIZE_MB * 1024 * 1024 + 1)
     if not data:
-
-        raise HTTPException(
-            status_code=400,
-            detail="The uploaded file is empty."
-        )
-
+        raise HTTPException(400, "The uploaded file is empty.")
     if len(data) > MAX_SIZE_MB * 1024 * 1024:
-
-        raise HTTPException(
-            status_code=413,
-            detail=f"File exceeds {MAX_SIZE_MB} MB."
-        )
-
+        raise HTTPException(413, f"File exceeds {MAX_SIZE_MB} MB.")
     try:
-
         with Image.open(io.BytesIO(data)) as img:
-
-            image_format = img.format
-
-            if image_format not in SUPPORTED_FORMATS:
-
-                raise HTTPException(
-                    status_code=400,
-                    detail=(
-                        "Unsupported image format. "
-                        "Upload JPG, PNG, HEIC or HEIF."
-                    )
-                )
-
+            if img.format not in SUPPORTED_FORMATS:
+                raise HTTPException(400, "Upload JPG, PNG, HEIC or HEIF.")
             if img.width * img.height > Image.MAX_IMAGE_PIXELS:
-
-                raise HTTPException(
-                    status_code=413,
-                    detail="Image dimensions are too large."
-                )
-
-            # Correct image orientation.
-            img = ImageOps.exif_transpose(img)
-
-            # Convert HEIC, HEIF, PNG and JPG to RGB.
-            img = img.convert("RGB")
-
-            return img
-
+                raise HTTPException(413, "Image dimensions are too large.")
+            return ImageOps.exif_transpose(img).convert("RGB")
     except HTTPException:
-
         raise
-
     except Image.DecompressionBombError:
-
-        raise HTTPException(
-            status_code=413,
-            detail="Image dimensions are too large."
-        )
-
-    except UnidentifiedImageError:
-
-        raise HTTPException(
-            status_code=400,
-            detail=(
-                "The uploaded file could not be identified "
-                "as a supported image."
-            )
-        )
-
-    except Exception as error:
-
-        print("Image decoding error:", repr(error))
-
-        raise HTTPException(
-            status_code=400,
-            detail=f"Image decoding failed: {error}"
-        )
+        raise HTTPException(413, "Image dimensions are too large.")
+    except (UnidentifiedImageError, OSError, ValueError):
+        raise HTTPException(400, "The file could not be decoded as an image.")
 
 
-# ==========================================
-# RESIZE IMAGE
-# ==========================================
-
-def resize_image(img: Image.Image) -> Image.Image:
-
-    width, height = img.size
-
-    scale = min(
-        1.0,
-        MAX_SIDE / max(width, height)
-    )
-
-    if scale < 1.0:
-
-        new_width = max(1, int(width * scale))
-
-        new_height = max(1, int(height * scale))
-
-        img = img.resize(
-            (new_width, new_height),
-            Image.Resampling.LANCZOS
-        )
-
-    return img
+def bounded_size(size):
+    w, h = size
+    scale = min(1.0, MAX_SIDE / max(w, h))
+    return max(1, round(w * scale)), max(1, round(h * scale))
 
 
-# ==========================================
-# RETURN PNG IMAGE
-# ==========================================
-
-def png_response(img: Image.Image) -> Response:
-
+def png_response(img, model_id=None):
     buffer = io.BytesIO()
+    img.save(buffer, format="PNG")
+    headers = {"X-Enhancement-Model": model_id} if model_id else {}
+    return Response(buffer.getvalue(), media_type="image/png", headers=headers)
 
-    img.save(
-        buffer,
-        format="PNG"
-    )
-
-    return Response(
-        content=buffer.getvalue(),
-        media_type="image/png"
-    )
-
-
-# ==========================================
-# PREVIEW ENHANCEMENT
-# ==========================================
-
-def preview_enhance(img: Image.Image) -> Image.Image:
-
-    gamma = 0.45
-
-    lookup_table = [
-
-        min(
-            255,
-            int(255 * ((value / 255) ** gamma))
-        )
-
-        for value in range(256)
-
-    ]
-
-    # Apply gamma correction to RGB channels.
-    enhanced = img.point(lookup_table * 3)
-
-    return enhanced
-
-
-# ==========================================
-# HEALTH CHECK
-# ==========================================
 
 @app.get("/health")
 def health():
-
-    return {
-
-        "status": "ok",
-
-        "device": "cpu",
-
-        "heic_support": True,
-
-        "mode": "preview"
-
-    }
+    return {"status": "ok", "device": DEVICE, "heic_support": True,
+            "mode": "trained", "default_model": DEFAULT_MODEL}
 
 
-# ==========================================
-# HEIC / HEIF CONVERSION ENDPOINT
-# ==========================================
+@app.get("/models")
+def models():
+    return {"default_model": DEFAULT_MODEL, "models": model_catalog()}
+
 
 @app.post("/convert")
-async def convert_image(
-    image: UploadFile = File(...)
-):
-
+async def convert_image(image: UploadFile = File(...)):
     img = await read_image(image)
-
-    img = resize_image(img)
-
-    return png_response(img)
+    return png_response(img.resize(bounded_size(img.size), Image.Resampling.LANCZOS))
 
 
-# ==========================================
-# IMAGE ENHANCEMENT ENDPOINT
-# ==========================================
+def process_image(img, model_id):
+    # Original deployment code performs its own 256x256 preprocessing.
+    enhanced = enhance_with_model(model_id, img)
+    # Restore source proportions for an aligned comparison.
+    # This is interpolation, not high-resolution model inference.
+    return png_response(
+        enhanced.resize(bounded_size(img.size), Image.Resampling.BICUBIC),
+        model_id,
+    )
+
 
 @app.post("/enhance")
-async def enhance(
-    image: UploadFile = File(...)
-):
-
+async def enhance(image: UploadFile = File(...), model: str = Form(DEFAULT_MODEL)):
+    if model not in MODEL_INFO:
+        raise HTTPException(400, "Unknown enhancement model.")
     img = await read_image(image)
-
-    img = resize_image(img)
-
     try:
-
-        # Temporary enhancement while the trained
-        # deep learning model is unavailable.
-
-        enhanced = preview_enhance(img)
-
-        return png_response(enhanced)
-
-    except Exception as error:
-
-        print("Enhancement error:", repr(error))
-
-        raise HTTPException(
-            status_code=500,
-            detail=f"Image enhancement failed: {error}"
-        )
+        return await run_in_threadpool(process_image, img, model)
+    except Exception:
+        logger.exception("Enhancement failed for %s", model)
+        raise HTTPException(500, "Model enhancement failed. Check the backend terminal.")
 
 
-# ==========================================
-# SERVE FRONTEND
-# KEEP THIS AT THE BOTTOM
-# ==========================================
-
-app.mount(
-    "/",
-    StaticFiles(
-        directory=FRONTEND_DIR,
-        html=True
-    ),
-    name="frontend"
-)
+app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")

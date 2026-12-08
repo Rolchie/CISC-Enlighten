@@ -1070,6 +1070,12 @@
     }
   }
 
+ .model-picker { margin-top: 18px; }
+ .model-picker label { display:block; font-size:13px; font-weight:600; margin-bottom:7px; }
+ .model-picker select { width:100%; min-width:0; padding:10px; font:inherit; font-size:13px; color:var(--navy); background:white; border:1px solid var(--line); border-radius:6px; }
+ .model-picker select:focus { outline:2px solid var(--amber); }
+ .model-help, #resultModel { font-size:12px; color:var(--muted); margin:8px 0; overflow-wrap:anywhere; }
+ #resultModel { color:var(--navy); font-weight:600; }
 </style>
 </head>
 
@@ -1281,23 +1287,23 @@
     <div class="container metrics-grid">
 
       <div class="metric">
-        <b id="m1">&mdash;</b>
-        <span>PSNR (dB)</span>
+        <b id="m1">18.17</b>
+        <span>Validation PSNR (dB)</span>
       </div>
 
       <div class="metric">
-        <b id="m2">&mdash;</b>
-        <span>SSIM</span>
+        <b id="m2">0.6768</b>
+        <span>Validation SSIM</span>
       </div>
 
       <div class="metric">
-        <b id="m3">&mdash;</b>
-        <span>Training Images</span>
+        <b id="m3">172 pairs</b>
+        <span>Training image pairs</span>
       </div>
 
       <div class="metric">
-        <b id="m4">&mdash;</b>
-        <span>Architecture</span>
+        <b id="m4">TG-SAGC</b>
+        <span>Recommended architecture</span>
       </div>
 
     </div>
@@ -1369,7 +1375,16 @@
               accept=".jpg,.jpeg,.png,.heic,.heif,image/jpeg,image/png,image/heic,image/heif,image/heic-sequence,image/heif-sequence"
             >
 
-            <div class="actions">
+            <div class="model-picker">
+ <label for="modelSelect">Enhancement Model</label>
+ <select id="modelSelect">
+ <option value="transformer" selected>Transformer_TGSAGC — Recommended</option>
+ <option value="gan">GAN</option>
+ <option value="diffusion">Diffusion</option>
+ </select>
+ <p class="model-help" id="modelHelp"></p>
+ </div>
+ <div class="actions">
 
               <button class="btn dark" id="run" disabled>
                 Enhance Image
@@ -1397,7 +1412,8 @@
               Enhancement Result
             </h3>
 
-            <div class="output-stage" id="outputStage">
+            <p id="resultModel" aria-live="polite"></p>
+<div class="output-stage" id="outputStage">
 
               <div id="emptyOutput">
 
@@ -1687,7 +1703,7 @@
 
         <tr>
           <td>Architecture</td>
-          <td>To be updated after model training</td>
+          <td>GAN (GG-SAGC), Diffusion (DG-SAGC), Transformer (TG-SAGC)</td>
         </tr>
 
         <tr>
@@ -1707,7 +1723,7 @@
 
         <tr>
           <td>Evaluation metrics</td>
-          <td>PSNR and SSIM — pending evaluation</td>
+          <td>Transformer: 18.17 dB PSNR, 0.6768 SSIM (common 128×128 validation; held-out test pending)</td>
         </tr>
 
         <tr>
@@ -1885,7 +1901,7 @@
   // Leave empty for browser preview enhancement.
   // Set to "/enhance" when the backend model is ready.
 
-  const API_URL = "";
+  const API_URL = "/enhance";
 
   // Backend endpoint for HEIC/HEIF conversion.
   const CONVERT_URL = "/convert";
@@ -1924,12 +1940,24 @@
   let processing = false;
   let converting = false;
 
-  const dzTitle = drop.querySelector('strong');
+  const modelSelect = $('modelSelect');
+ const modelNames = { transformer: 'Transformer_TGSAGC', gan: 'GAN', diffusion: 'Diffusion' };
+ const modelScores = { transformer: '18.17 dB · SSIM 0.6768', gan: '17.38 dB · SSIM 0.6671', diffusion: '17.78 dB · SSIM 0.6642' };
+ function updateModelInfo() {
+   $('modelHelp').textContent = (modelSelect.value === 'transformer' ? 'Recommended · ' : '') + 'Validation PSNR ' + modelScores[modelSelect.value];
+ }
+ updateModelInfo();
+ modelSelect.addEventListener('change', () => {
+   clearOutput();
+   updateModelInfo();
+   if (currentFile) setStatus('Ready to enhance with ' + modelNames[modelSelect.value] + '.');
+ });
+ const dzTitle = drop.querySelector('strong');
   const dzSub = drop.querySelector('span');
 
   $('modeNotice').textContent = API_URL
 
-    ? 'Images are processed through the backend.'
+    ? 'Trained models use 256×256 inference. Output is resized to match source proportions; validation scores are not held-out test scores.'
 
     : 'Preview mode: the model is not yet connected. A basic brightness correction is used for layout testing only.';
 
@@ -1962,6 +1990,7 @@
     const busy = isBusy();
 
     runBtn.disabled = busy || !currentFile;
+    modelSelect.disabled = busy;
 
     resetBtn.disabled = busy;
 
@@ -2057,6 +2086,7 @@
   // ==========================================
 
   function clearOutput() {
+    $('resultModel').textContent = '';
 
     result.style.display = 'none';
 
@@ -2699,15 +2729,13 @@
 
     clearOutput();
 
-    setStatus('Processing image...');
+    const selectedModel = modelSelect.value;
+    setStatus('Processing with ' + modelNames[selectedModel] + '...');
 
     try {
 
-      resultBlob = API_URL
-
-        ? await callModel(originalFile || currentFile)
-
-        : await previewEnhance(currentFile);
+      resultBlob = await callModel(originalFile || currentFile, selectedModel);
+      $('resultModel').textContent = 'Model used: ' + modelNames[selectedModel];
 
       beforeURL = URL.createObjectURL(currentFile);
 
@@ -2739,11 +2767,7 @@
 
       setStatus(
 
-        API_URL
-
-          ? 'Enhancement complete.'
-
-          : 'Preview enhancement complete.',
+        modelNames[selectedModel] + ' enhancement complete.',
 
         'success'
 
@@ -2777,11 +2801,12 @@
   // BACKEND CONNECTION
   // ==========================================
 
-  async function callModel(file) {
+  async function callModel(file, modelId) {
 
     const fd = new FormData();
 
     fd.append('image', file, file.name);
+    fd.append('model', modelId);
 
     const res = await fetch(API_URL, {
 
@@ -2814,127 +2839,6 @@
     }
 
     return blob;
-
-  }
-
-  // ==========================================
-  // PREVIEW ENHANCEMENT
-  // ==========================================
-
-  // Basic gamma correction for testing.
-  // This is not the trained deep learning model.
-
-  async function previewEnhance(file) {
-
-    const img = await loadImage(file);
-
-    return new Promise((resolve, reject) => {
-
-      try {
-
-        const canvas = document.createElement('canvas');
-
-        canvas.width = img.naturalWidth;
-
-        canvas.height = img.naturalHeight;
-
-        const ctx = canvas.getContext('2d');
-
-        if (!ctx) {
-
-          throw new Error(
-
-            'Could not initialize image processing.'
-
-          );
-
-        }
-
-        ctx.drawImage(img, 0, 0);
-
-        const imageData = ctx.getImageData(
-
-          0,
-
-          0,
-
-          canvas.width,
-
-          canvas.height
-
-        );
-
-        const lut = Array.from(
-
-          { length: 256 },
-
-          (_, i) => Math.min(
-
-            255,
-
-            255 * Math.pow(i / 255, 0.45)
-
-          )
-
-        );
-
-        for (
-
-          let i = 0;
-
-          i < imageData.data.length;
-
-          i += 4
-
-        ) {
-
-          imageData.data[i] =
-
-            lut[imageData.data[i]];
-
-          imageData.data[i + 1] =
-
-            lut[imageData.data[i + 1]];
-
-          imageData.data[i + 2] =
-
-            lut[imageData.data[i + 2]];
-
-        }
-
-        ctx.putImageData(imageData, 0, 0);
-
-        canvas.toBlob(
-
-          blob => {
-
-            if (blob) {
-
-              resolve(blob);
-
-            } else {
-
-              reject(
-
-                new Error('Could not render image.')
-
-              );
-
-            }
-
-          },
-
-          'image/png'
-
-        );
-
-      } catch (err) {
-
-        reject(err);
-
-      }
-
-    });
 
   }
 
@@ -2972,7 +2876,7 @@
 
     a.download =
 
-      'enlighten_' + baseName + extension;
+      'enlighten_' + modelSelect.value + '_' + baseName + extension;
 
     document.body.appendChild(a);
 

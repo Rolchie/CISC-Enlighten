@@ -1,0 +1,102 @@
+{
+  "model_name": "Calibrated DG-SAGC",
+  "selected_epoch": 11,
+  "manifest_sha256": "df8a4c9761da3c320913a32f7d25246532285d6cba3c875d911096db0b82c1b0",
+  "research_checkpoint_sha256": "09bdd54fc346f4aca5721e107e7848b6c466806197c9b8680ad2faaebe0cbcf3",
+  "deployment_checkpoint_sha256": "dd285e4bc49aa65088d71ea199ee2237d853f46d9d300ecb50fed00b33cadbd9",
+  "metric_reproduction_passed": true,
+  "validation_pairs_verified": 41,
+  "validation_metrics": {
+    "PSNR": 17.78152359336984,
+    "SSIM": 0.6641601469458603,
+    "L1_normalized": 0.1984021098511975
+  },
+  "native_validation_metrics": {
+    "PSNR": 17.4771702107979,
+    "SSIM": 0.7040186495315738,
+    "L1_normalized": 0.20515295009060605
+  },
+  "deterministic_inference_passed": true,
+  "same_seed_maximum_error": 0.0,
+  "PIL_inference_passed": true,
+  "CPU_smoke_test_passed": true,
+  "CPU_GPU_maximum_difference": 0.10086694359779358,
+  "gpu": "Tesla T4",
+  "torch": "2.14.1+cu130",
+  "cuda": "13.0",
+  "files": {
+    "README.md": {
+      "sha256": "9cc4498118c928c9d3b348dc9daabbd42a667bec10d4e3609a8bfa7118c48b29",
+      "bytes": 2265
+    },
+    "Research_Evidence/calibration_comparison.csv": {
+      "sha256": "2c5c6e674f8999bad8121b43f41b0e90994600e2e43da3cf2553decd537bf8a8",
+      "bytes": 2973
+    },
+    "Research_Evidence/deployment_preview.png": {
+      "sha256": "34fc82495a0094241bee2a6466651f8da1e2994f1be4bb6c45c67ba99aa2c540",
+      "bytes": 90331
+    },
+    "Research_Evidence/evaluation_policy.json": {
+      "sha256": "f76ccfe64b6a15fbeaa1091da85b90d29f88e9c79736fdcbee7be8fde8a29ffd",
+      "bytes": 854
+    },
+    "Research_Evidence/evaluation_summary.json": {
+      "sha256": "c3e5f01ecb6b0d63e33eca0dfc834a023bd989fba23a2d36d1fedb23e29ad428",
+      "bytes": 15116
+    },
+    "Research_Evidence/improvements_over_gamma.csv": {
+      "sha256": "20cdac50bb4710aaf06065105ec49da73dc6267a2c2dc765033f8a458dd19fc3",
+      "bytes": 7068
+    },
+    "Research_Evidence/sampling_step_analysis.csv": {
+      "sha256": "ec1a0c43db911e0c2688c42ba6f90ad956f9b4fa52049698766c42be606e6f25",
+      "bytes": 864
+    },
+    "Research_Evidence/seed_sensitivity.csv": {
+      "sha256": "e740c0f24361c070b2de871fc9068d82ed6263babbc74e4b73f63dde8d76a003",
+      "bytes": 1130
+    },
+    "Research_Evidence/target_manifest.json": {
+      "sha256": "637358aa1b18f13d6959108cd51fde331b8ce500ae84c5487a7c5b298c499e05",
+      "bytes": 1586
+    },
+    "Research_Evidence/training_config.json": {
+      "sha256": "6728ccc1e1467df0c6771d314047352a78db2a443561b2714899910cc7f9505f",
+      "bytes": 3799
+    },
+    "Research_Evidence/training_history.csv": {
+      "sha256": "38cada91998cede45b7669173baa34f7605463ec06e0367df88ebe884a711706",
+      "bytes": 10336
+    },
+    "Research_Evidence/training_summary.json": {
+      "sha256": "112842ed356c39f0a5ecf0bc464daf89bf1c89e259a7bfe0c1419c67789c0bb5",
+      "bytes": 7591
+    },
+    "best_model.pth": {
+      "sha256": "dd285e4bc49aa65088d71ea199ee2237d853f46d9d300ecb50fed00b33cadbd9",
+      "bytes": 1611573
+    },
+    "config.json": {
+      "sha256": "11fce12ba123e7cba79c92ac693729f8941c2d1d8d86105434e9e821ca8afec4",
+      "bytes": 1782
+    },
+    "inference.py": {
+      "sha256": "e4eea3611e69bb17716c8b8e7c83200a5dd8272f7f83744eceb9c13c5788b82b",
+      "bytes": 3305
+    },
+    "model.py": {
+      "sha256": "7ed51a381fea479f562f59ccd74b8d9bc166e6046aac0f99f1ea2974853f465c",
+      "bytes": 7747
+    },
+    "requirements.txt": {
+      "sha256": "2df05d948d0b5060d23348dd58cb9fcac98d11738cfcb99124f64b7a259f6536",
+      "bytes": 36
+    },
+    "selection.json": {
+      "sha256": "ffab3d641e465af54c3e0471c69b6a7a873d63a49f0dc7dcb31a20a49fb5e6bf",
+      "bytes": 3215
+    }
+  },
+  "test_accessed": false
+}

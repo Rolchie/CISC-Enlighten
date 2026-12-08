@@ -1,0 +1,58 @@
+{
+  "model_name": "Stabilized GG-SAGC",
+  "architecture_family": "GAN",
+  "selected_epoch": 5,
+  "completed_epochs": 13,
+  "source_experiment": "/content/drive/MyDrive/ClassroomDataset/LowLightClassroom_Project_3Models/01_Achilles_GAN/Stabilized_Spatial_Adaptive_Gamma_GAN",
+  "manifest_sha256": "df8a4c9761da3c320913a32f7d25246532285d6cba3c875d911096db0b82c1b0",
+  "original_checkpoint_sha256": "d66ffd1aebadd6b804597a2fd6bb4498b5f57d1606320c0250bbe37355a09ccb",
+  "config_sha256": "801d81101f320e204b2fd06256c82a613932cb0f9d9b49e02a332ab401761561",
+  "validation_metrics": {
+    "native256": {
+      "PSNR": 17.0519759103185,
+      "SSIM": 0.6968556482617448,
+      "L1_normalized": 0.22156425147521785
+    },
+    "common128": {
+      "PSNR": 17.382607120417934,
+      "SSIM": 0.6671346018954021,
+      "L1_normalized": 0.21427984499349828
+    },
+    "learned_global_common128": {
+      "PSNR": 16.947606032228823,
+      "SSIM": 0.6697149073205343,
+      "L1_normalized": 0.22605078322131458
+    },
+    "gamma_mean": 0.4434309885269258,
+    "gamma_min": 0.15245887637138367,
+    "gamma_max": 0.5236931443214417,
+    "mean_spatial_gamma_std": 0.06527422559901891,
+    "near_bound_percent": 0.0918504668445122
+  },
+  "per_image_improvements": {
+    "higher_PSNR": 32,
+    "higher_SSIM": 31,
+    "lower_L1": 29,
+    "improved_all_three": 27
+  },
+  "selection_rationale": [
+    "Improved all three common-resolution metrics over fixed gamma correction.",
+    "Improved all three common-resolution metrics over GG-SAGC V1.",
+    "Reduced direct RGB reconstruction artifacts in the inspected validation examples.",
+    "Improved 27 of 41 validation images across all three metrics.",
+    "Controlled spatial gamma variation.",
+    "Reduced inference latency compared with the original GAN."
+  ],
+  "limitations": [
+    "Does not dominate the original GAN across every metric.",
+    "Does not dominate fixed gamma across all native-resolution metrics.",
+    "Some validation images retain amplified color noise and uneven illumination.",
+    "Visual assessment is qualitative.",
+    "Several stabilization settings were changed together.",
+    "Final held-out test performance is unknown."
+  ],
+  "selection_split": "validation",
+  "additional_training": false,
+  "synthetic_data": false,
+  "test_accessed": false
+}

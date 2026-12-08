@@ -1,8 +1,8 @@
 fastapi
 uvicorn[standard]
 python-multipart
-torch
-torchvision
-pillow
-numpy
+Pillow>=10
 pillow-heif
+numpy>=1.26
+torch>=2.4
+einops>=0.8

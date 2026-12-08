@@ -1,0 +1,99 @@
+{
+  "selected_model": "Calibrated DG-SAGC",
+  "selected_epoch": 11,
+  "selection_status": "Selected using validation results; ready for final held-out evaluation",
+  "selection_split": "validation",
+  "selection_method": "Multi-metric checkpoint selection and conservative calibration study",
+  "calibration_alpha": 0.5,
+  "calibration_beta": 0.5,
+  "sampling_steps": 20,
+  "model_parameters": 399137,
+  "manifest_sha256": "df8a4c9761da3c320913a32f7d25246532285d6cba3c875d911096db0b82c1b0",
+  "prepared_manifest_sha256": "ab16ad81d7c6b5a3f9c667920721184387cb2df0d1555d35d3115cb95e99b648",
+  "original_research_checkpoint": "02_Josh_Diffusion/Spatial_Adaptive_Gamma_Diffusion/Checkpoints/best.pth",
+  "original_checkpoint_sha256": "09bdd54fc346f4aca5721e107e7848b6c466806197c9b8680ad2faaebe0cbcf3",
+  "validation_metrics": {
+    "common128": {
+      "PSNR": 17.78152359336984,
+      "SSIM": 0.6641601469458603,
+      "L1_normalized": 0.1984021098511975
+    },
+    "native256": {
+      "PSNR": 17.4771702107979,
+      "SSIM": 0.7040186495315738,
+      "L1_normalized": 0.20515295009060605
+    }
+  },
+  "gamma_reference": {
+    "PSNR": 17.037831245300524,
+    "SSIM": 0.6599264028595715,
+    "L1_normalized": 0.21524473588641096
+  },
+  "gan_reference": {
+    "PSNR": 17.382607120417934,
+    "SSIM": 0.6671346018954021,
+    "L1_normalized": 0.21427984499349828
+  },
+  "transformer_reference": {
+    "PSNR": 18.173113651574763,
+    "SSIM": 0.6768084066670116,
+    "L1_normalized": 0.19430307498792324
+  },
+  "residual_DDPM_reference": {
+    "PSNR": 13.128132503102249,
+    "SSIM": 0.4546315800852892,
+    "L1_normalized": 0.37521032734615045
+  },
+  "uncalibrated_DG_SAGC_reference": {
+    "PSNR": 16.79134993966917,
+    "SSIM": 0.6285423483790421,
+    "L1_normalized": 0.22515100495117465
+  },
+  "beats_fixed_gamma": true,
+  "beats_strongest_fixed_gamma": true,
+  "per_image_improvements": {
+    "DG-SAGC": {
+      "higher_PSNR": 21,
+      "higher_SSIM": 4,
+      "lower_L1": 20,
+      "improved_all_three": 4
+    },
+    "DG Conservative 50%": {
+      "higher_PSNR": 37,
+      "higher_SSIM": 21,
+      "lower_L1": 32,
+      "improved_all_three": 17
+    }
+  },
+  "seed_variability": [
+    {
+      "method": "DG Conservative 50%",
+      "PSNR": 0.3007112466,
+      "SSIM": 0.0073322021,
+      "L1_normalized": 0.007372637
+    },
+    {
+      "method": "DG-SAGC",
+      "PSNR": 0.4616297002,
+      "SSIM": 0.0119820727,
+      "L1_normalized": 0.0129850105
+    }
+  ],
+  "inference_ms": 50.963187829272165,
+  "training_validation_seconds": 116.38326780899888,
+  "target_preparation_seconds": 24.015078541000094,
+  "peak_training_allocated_GiB": 0.03784322738647461,
+  "limitations": [
+    "Repeated tuning on one validation classroom.",
+    "Gamma correction cannot restore information lost during image capture.",
+    "Some regional exposure and color artifacts remain.",
+    "Inference depends on the initial diffusion noise.",
+    "Calibrated five-step sampling was not evaluated.",
+    "No formal human perceptual evaluation.",
+    "Final test performance has not been established."
+  ],
+  "additional_training": false,
+  "external_pretraining": false,
+  "synthetic_training_photographs": false,
+  "test_accessed": false
+}

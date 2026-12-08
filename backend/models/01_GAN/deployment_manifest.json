@@ -1,0 +1,94 @@
+{
+  "selected_model": "Stabilized GG-SAGC",
+  "selected_epoch": 5,
+  "validation_pairs": 41,
+  "validation_metrics": {
+    "PSNR": 17.382607120417934,
+    "SSIM": 0.6671346018954021,
+    "L1_normalized": 0.21427984499349828
+  },
+  "metric_reproduction_passed": true,
+  "image_interface_passed": true,
+  "deployment_checkpoint_sha256": "2c0f9ad7b892928c0a06dc18926e53ea0ae61d7d5d37c5efcd9c85d80c6645c0",
+  "files": {
+    "README.md": {
+      "sha256": "d2e15bd0b3ff95e3187e0b8bc6578b03b428467b1b227cd527d820ba6da75815",
+      "bytes": 1189
+    },
+    "Research_Evidence/all_gan_experiments.csv": {
+      "sha256": "6278d44212a00a2584e126ff385c5d462a4b4f6f091401dd093de7a18c89a022",
+      "bytes": 556
+    },
+    "Research_Evidence/deployment_preview.png": {
+      "sha256": "808478db441a45f0ba7ed5626b35951d4a9b708aef8084b0d030cbbd1e340d77",
+      "bytes": 87454
+    },
+    "Research_Evidence/deployment_verification.csv": {
+      "sha256": "90127fe9b98aff125cb9c8280b3588b1b525d75e74fff032b05b18918ae23b86",
+      "bytes": 4914
+    },
+    "Research_Evidence/evaluation_summary.json": {
+      "sha256": "6b297d1f77d3303009a7d9c3324bf086c8d6c7ed6eb58196dce7904b225eb98f",
+      "bytes": 6536
+    },
+    "Research_Evidence/gamma_diagnostics.csv": {
+      "sha256": "747f4811ed654a508926ea05a378e1814c8f30ddc7179ea04a4f571306a50264",
+      "bytes": 309
+    },
+    "Research_Evidence/history.csv": {
+      "sha256": "32a0d0968677d7cdc03f7b861b300f17e990f464af5201752f2c5d00d4fb7d16",
+      "bytes": 6578
+    },
+    "Research_Evidence/training_summary.json": {
+      "sha256": "8e2ca9dc9fe2f475617cd56d42909966c36677da129a286b8b81371913254ef6",
+      "bytes": 5572
+    },
+    "Research_Evidence/validation_comparison.csv": {
+      "sha256": "14860c4f02cbbd83cfb1396f51dfd8efce2b0ea8d326c99cd394fcb4e27d37d8",
+      "bytes": 1583
+    },
+    "base_model.py": {
+      "sha256": "84060c5ae6b7b13c642127b0a89a3215a79e4365c27f32f811d83af97d172bf2",
+      "bytes": 1359
+    },
+    "baseline.py": {
+      "sha256": "459b3ddc534498e2bd8caf9aa27cf8a5dbee35f2815a94aaa89e2f48c6ab55a6",
+      "bytes": 274
+    },
+    "best_model.pth": {
+      "sha256": "2c0f9ad7b892928c0a06dc18926e53ea0ae61d7d5d37c5efcd9c85d80c6645c0",
+      "bytes": 4932277
+    },
+    "config.json": {
+      "sha256": "801d81101f320e204b2fd06256c82a613932cb0f9d9b49e02a332ab401761561",
+      "bytes": 3483
+    },
+    "dataset.py": {
+      "sha256": "f73535a5d46da77d1252fb362e7a7ac318ab0a64b2cad05c3d97254b91e10c2c",
+      "bytes": 1843
+    },
+    "evaluation.py": {
+      "sha256": "749ce67254e5cf1bf21a9bd85df25f2d3e760973545e5e59b7656fe68afb4fa4",
+      "bytes": 6807
+    },
+    "inference.py": {
+      "sha256": "1b3d9b92a0eb2ab048c660a2d286c159e3710df3285a590489b8d072e5101121",
+      "bytes": 2825
+    },
+    "model.py": {
+      "sha256": "ec976ae4fea205e21b59a81cf730d2469e0ecd6d6da16337180882f96a5dd13c",
+      "bytes": 3745
+    },
+    "requirements.txt": {
+      "sha256": "5b5765c3d152b157f46780b9e97dfc34031ec2294edf88a004ca8009cbc8ae5a",
+      "bytes": 45
+    },
+    "selection.json": {
+      "sha256": "1e64c1669bcc0f4a2f37bc81a6953d8509cfe09231fbfb565f8f21b262b981e2",
+      "bytes": 2310
+    }
+  },
+  "gpu": "Tesla T4",
+  "additional_training": false,
+  "test_accessed": false
+}
