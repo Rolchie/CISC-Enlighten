@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -47,7 +48,9 @@
     padding: 0 24px;
   }
 
-  /* ---------- Header ---------- */
+  /* ==========================================
+     HEADER
+  ========================================== */
 
   header {
     position: sticky;
@@ -114,7 +117,9 @@
     transform: translateY(-1px);
   }
 
-  /* ---------- Hero ---------- */
+  /* ==========================================
+     HERO
+  ========================================== */
 
   .hero {
     position: relative;
@@ -149,12 +154,8 @@
       transparent 1px
     );
     background-size: 26px 26px;
-    mask-image: linear-gradient(
-      to right, #000 0%, transparent 70%
-    );
-    -webkit-mask-image: linear-gradient(
-      to right, #000 0%, transparent 70%
-    );
+    mask-image: linear-gradient(to right, #000 0%, transparent 70%);
+    -webkit-mask-image: linear-gradient(to right, #000 0%, transparent 70%);
   }
 
   .hero-grid {
@@ -216,8 +217,6 @@
     margin-top: 38px;
     flex-wrap: wrap;
   }
-
-  /* ---------- Buttons ---------- */
 
   .btn {
     font-family: inherit;
@@ -296,7 +295,9 @@
     -webkit-user-select: none;
   }
 
-  /* ---------- Metrics ---------- */
+  /* ==========================================
+     METRICS
+  ========================================== */
 
   .metrics {
     background: var(--surface);
@@ -332,7 +333,9 @@
     color: var(--muted);
   }
 
-  /* ---------- Sections ---------- */
+  /* ==========================================
+     SECTIONS
+  ========================================== */
 
   section {
     padding: 96px 0;
@@ -365,7 +368,9 @@
     margin-bottom: 48px;
   }
 
-  /* ---------- Enhancer ---------- */
+  /* ==========================================
+     ENHANCEMENT WORKSPACE
+  ========================================== */
 
   .panel {
     background: var(--surface);
@@ -395,6 +400,7 @@
   }
 
   .dropzone {
+    position: relative;
     border: 1.5px dashed #c4c1b9;
     border-radius: 8px;
     padding: 40px 16px;
@@ -417,7 +423,6 @@
   }
 
   .dropzone.busy {
-    opacity: .65;
     cursor: wait;
   }
 
@@ -488,7 +493,58 @@
     display: none;
   }
 
-  /* ---------- Output Panel ---------- */
+  /* ==========================================
+     MODEL SELECTION
+  ========================================== */
+
+  .model-picker {
+    margin-top: 18px;
+  }
+
+  .model-picker label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 7px;
+  }
+
+  .model-picker select {
+    width: 100%;
+    min-width: 0;
+    padding: 10px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--navy);
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+
+  .model-picker select:focus {
+    outline: 2px solid var(--amber);
+  }
+
+  .model-picker select:disabled {
+    opacity: .55;
+    cursor: wait;
+  }
+
+  .model-help,
+  #resultModel {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 8px 0;
+    overflow-wrap: anywhere;
+  }
+
+  #resultModel {
+    color: var(--navy);
+    font-weight: 600;
+  }
+
+  /* ==========================================
+     OUTPUT PANEL
+  ========================================== */
 
   .output-panel {
     padding: 20px;
@@ -499,6 +555,7 @@
   }
 
   .output-stage {
+    position: relative;
     width: 100%;
     min-width: 0;
     min-height: 320px;
@@ -535,7 +592,9 @@
     margin-bottom: 8px;
   }
 
-  /* ---------- Automatic Image Sizing ---------- */
+  /* ==========================================
+     AUTOMATIC IMAGE SIZING
+  ========================================== */
 
   #result {
     display: none;
@@ -676,7 +735,123 @@
     background: #ffc04d;
   }
 
-  /* ---------- Capabilities ---------- */
+  /* ==========================================
+     NEW: LOADING OVERLAY AND SKELETON
+  ========================================== */
+
+  .loading-overlay[hidden] {
+    display: none !important;
+  }
+
+  .loading-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 18px;
+    border-radius: inherit;
+    background: rgba(255,255,255,.78);
+    color: var(--navy);
+    text-align: center;
+    cursor: wait;
+    pointer-events: none;
+  }
+
+  .dropzone.is-converting > :not(.loading-overlay) {
+    opacity: .35;
+  }
+
+  .output-stage.is-loading {
+    min-height: 320px;
+  }
+
+  .output-stage.is-loading > :not(.loading-overlay) {
+    opacity: .2;
+  }
+
+  .loading-spinner {
+    width: 25px;
+    height: 25px;
+    flex-shrink: 0;
+    border: 3px solid rgba(10,22,40,.16);
+    border-top-color: var(--amber);
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+  }
+
+  .loading-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--navy);
+  }
+
+  .loading-description {
+    font-size: 12px;
+    color: var(--muted);
+    max-width: 300px;
+  }
+
+  .skeleton-image {
+    width: min(100%, 440px);
+    height: clamp(72px, 15vw, 155px);
+    border-radius: 8px;
+    background: linear-gradient(
+      100deg,
+      #e8e6e1 20%,
+      #faf9f6 50%,
+      #e8e6e1 80%
+    );
+    background-size: 220% 100%;
+    animation: shimmer 1.45s ease-in-out infinite;
+  }
+
+  .btn.is-loading,
+  .btn.is-loading:disabled {
+    opacity: .75;
+    cursor: wait;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .btn .loading-spinner {
+    width: 17px;
+    height: 17px;
+    border-width: 2px;
+    border-color: rgba(255,255,255,.3);
+    border-top-color: var(--amber);
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes shimmer {
+    from {
+      background-position: 120% 0;
+    }
+    to {
+      background-position: -120% 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .loading-spinner,
+    .skeleton-image {
+      animation: none;
+    }
+  }
+
+  /* ==========================================
+     FEATURES
+  ========================================== */
 
   .cards {
     display: grid;
@@ -689,7 +864,8 @@
     border: 1px solid var(--line);
     border-radius: 10px;
     padding: 32px 28px;
-    transition: transform .25s, box-shadow .25s,
+    transition: transform .25s,
+                box-shadow .25s,
                 border-color .25s;
   }
 
@@ -721,7 +897,9 @@
     color: var(--muted);
   }
 
-  /* ---------- Method ---------- */
+  /* ==========================================
+     METHOD
+  ========================================== */
 
   .band {
     background: var(--navy);
@@ -800,7 +978,9 @@
     color: #9eabbd;
   }
 
-  /* ---------- Model Details ---------- */
+  /* ==========================================
+     TECHNICAL DETAILS
+  ========================================== */
 
   .details {
     display: grid;
@@ -838,8 +1018,8 @@
   }
 
   /* ==========================================
-     TEAM: FIVE MEMBERS IN ONE HORIZONTAL ROW
-     ========================================== */
+     TEAM MEMBERS
+  ========================================== */
 
   .team {
     display: grid;
@@ -862,7 +1042,8 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    transition: transform .25s, box-shadow .25s,
+    transition: transform .25s,
+                box-shadow .25s,
                 border-color .25s;
   }
 
@@ -918,7 +1099,9 @@
     margin-top: auto;
   }
 
-  /* ---------- Footer ---------- */
+  /* ==========================================
+     FOOTER
+  ========================================== */
 
   footer {
     background: var(--navy);
@@ -945,7 +1128,9 @@
     color: var(--amber);
   }
 
-  /* ---------- Responsive Layout ---------- */
+  /* ==========================================
+     RESPONSIVE LAYOUT
+  ========================================== */
 
   @media (max-width: 900px) {
 
@@ -999,6 +1184,7 @@
     .team {
       grid-template-columns: repeat(5, 190px);
     }
+
   }
 
   @media (max-width: 768px) {
@@ -1014,6 +1200,10 @@
 
     .output-stage.has-result {
       min-height: 0;
+    }
+
+    .output-stage.is-loading {
+      min-height: 240px;
     }
 
     .output-panel {
@@ -1034,6 +1224,7 @@
       width: 30px;
       height: 30px;
     }
+
   }
 
   @media (max-width: 480px) {
@@ -1068,20 +1259,17 @@
     .member {
       padding: 24px 12px;
     }
+
   }
 
- .model-picker { margin-top: 18px; }
- .model-picker label { display:block; font-size:13px; font-weight:600; margin-bottom:7px; }
- .model-picker select { width:100%; min-width:0; padding:10px; font:inherit; font-size:13px; color:var(--navy); background:white; border:1px solid var(--line); border-radius:6px; }
- .model-picker select:focus { outline:2px solid var(--amber); }
- .model-help, #resultModel { font-size:12px; color:var(--muted); margin:8px 0; overflow-wrap:anywhere; }
- #resultModel { color:var(--navy); font-weight:600; }
 </style>
 </head>
 
 <body>
 
-<!-- HEADER -->
+<!-- ==========================================
+     HEADER
+========================================== -->
 
 <header>
   <div class="container nav">
@@ -1122,10 +1310,11 @@
 
 <main id="top">
 
-  <!-- HERO -->
+  <!-- ==========================================
+       HERO
+  ========================================== -->
 
   <div class="hero">
-
     <div class="container hero-grid">
 
       <div>
@@ -1134,9 +1323,7 @@
           <i></i> ITIM85 Special Topics
         </div>
 
-        <h1>
-          Bring detail out of the <em>dark.</em>
-        </h1>
+        <h1>Bring detail out of the <em>dark.</em></h1>
 
         <p class="lead">
           CISC Enlighten is a deep learning system that restores
@@ -1167,34 +1354,28 @@
 
           <defs>
             <clipPath id="leftHalf">
-              <rect id="heroClip"
-                    x="0" y="0"
+              <rect id="heroClip" x="0" y="0"
                     width="240" height="340"/>
             </clipPath>
           </defs>
 
-          <rect width="480" height="340"
-                fill="#8fb8e3"/>
+          <rect width="480" height="340" fill="#8fb8e3"/>
 
           <rect y="200" width="480" height="140"
                 fill="#f3c98b" opacity=".55"/>
 
-          <circle cx="360" cy="110" r="42"
-                  fill="#fff2c4"/>
+          <circle cx="360" cy="110" r="42" fill="#fff2c4"/>
 
           <g fill="#28456f">
-
             <rect x="30" y="170" width="70" height="170"/>
             <rect x="110" y="120" width="60" height="220"/>
             <rect x="180" y="150" width="80" height="190"/>
             <rect x="270" y="90" width="64" height="250"/>
             <rect x="344" y="160" width="76" height="180"/>
             <rect x="428" y="130" width="52" height="210"/>
-
           </g>
 
           <g fill="#ffd36e">
-
             <rect x="44" y="190" width="10" height="14"/>
             <rect x="66" y="190" width="10" height="14"/>
             <rect x="44" y="222" width="10" height="14"/>
@@ -1211,17 +1392,13 @@
             <rect x="384" y="215" width="10" height="14"/>
             <rect x="442" y="155" width="10" height="14"/>
             <rect x="442" y="190" width="10" height="14"/>
-
           </g>
 
-          <rect y="300" width="480" height="40"
-                fill="#1b3050"/>
+          <rect y="300" width="480" height="40" fill="#1b3050"/>
 
           <g clip-path="url(#leftHalf)">
-
             <rect width="480" height="340"
                   fill="#03070f" opacity=".9"/>
-
           </g>
 
           <rect x="14" y="14"
@@ -1252,8 +1429,7 @@
             ENHANCED
           </text>
 
-          <g id="heroDivider"
-             transform="translate(240 0)">
+          <g id="heroDivider" transform="translate(240 0)">
 
             <rect x="-22" y="0"
                   width="44" height="340"
@@ -1261,11 +1437,9 @@
 
             <line x1="0" y1="0"
                   x2="0" y2="340"
-                  stroke="#f2b134"
-                  stroke-width="2"/>
+                  stroke="#f2b134" stroke-width="2"/>
 
-            <circle cx="0" cy="170" r="17"
-                    fill="#f2b134"/>
+            <circle cx="0" cy="170" r="17" fill="#f2b134"/>
 
             <path d="M-7 170 l5 -5 v10 z M7 170 l-5 -5 v10 z"
                   fill="#0a1628"/>
@@ -1277,13 +1451,13 @@
       </div>
 
     </div>
-
   </div>
 
-  <!-- METRICS -->
+  <!-- ==========================================
+       METRICS
+  ========================================== -->
 
   <div class="metrics">
-
     <div class="container metrics-grid">
 
       <div class="metric">
@@ -1307,13 +1481,13 @@
       </div>
 
     </div>
-
   </div>
 
-  <!-- ENHANCER -->
+  <!-- ==========================================
+       IMAGE ENHANCER
+  ========================================== -->
 
   <section id="enhance">
-
     <div class="container">
 
       <div class="head">
@@ -1323,9 +1497,9 @@
         <h2>Enhance your image</h2>
 
         <p class="section-sub">
-          Upload a low-light photograph in JPG, PNG, HEIC,
-          or HEIF format, up to 10 MB, then drag the slider
-          to compare the result.
+          Upload a low-light photograph in JPG, JPEG, PNG,
+          HEIC, or HEIF format, up to 10 MB, then drag the
+          slider to compare the result.
         </p>
 
       </div>
@@ -1334,14 +1508,16 @@
 
         <div class="enhance-workspace">
 
-          <!-- INPUT IMAGE -->
+          <!-- INPUT PANEL -->
 
           <div class="input-panel">
 
             <h3 class="panel-title">Input Image</h3>
 
-            <div class="dropzone" id="drop"
-                 role="button" tabindex="0">
+            <div class="dropzone"
+                 id="drop"
+                 role="button"
+                 tabindex="0">
 
               <div class="dz-icon">
 
@@ -1359,13 +1535,32 @@
 
               </div>
 
-              <strong>
+              <strong id="dropTitle">
                 Choose an image or drag it here
               </strong>
 
-              <span>
+              <span id="dropSubtitle">
                 JPG, PNG, HEIC or HEIF, up to 10 MB
               </span>
+
+              <!-- UPLOAD LOADING OVERLAY -->
+
+              <div class="loading-overlay"
+                   id="uploadLoader"
+                   aria-hidden="true"
+                   hidden>
+
+                <div class="loading-spinner"></div>
+
+                <div class="loading-title">
+                  Preparing image...
+                </div>
+
+                <div class="loading-description">
+                  Reading or converting your file.
+                </div>
+
+              </div>
 
             </div>
 
@@ -1375,16 +1570,35 @@
               accept=".jpg,.jpeg,.png,.heic,.heif,image/jpeg,image/png,image/heic,image/heif,image/heic-sequence,image/heif-sequence"
             >
 
+            <!-- MODEL SELECTOR -->
+
             <div class="model-picker">
- <label for="modelSelect">Enhancement Model</label>
- <select id="modelSelect">
- <option value="transformer" selected>Transformer_TGSAGC — Recommended</option>
- <option value="gan">GAN</option>
- <option value="diffusion">Diffusion</option>
- </select>
- <p class="model-help" id="modelHelp"></p>
- </div>
- <div class="actions">
+
+              <label for="modelSelect">
+                Enhancement Model
+              </label>
+
+              <select id="modelSelect">
+
+                <option value="transformer" selected>
+                  Transformer_TGSAGC — Recommended
+                </option>
+
+                <option value="gan">
+                  GAN
+                </option>
+
+                <option value="diffusion">
+                  Diffusion
+                </option>
+
+              </select>
+
+              <p class="model-help" id="modelHelp"></p>
+
+            </div>
+
+            <div class="actions">
 
               <button class="btn dark" id="run" disabled>
                 Enhance Image
@@ -1404,7 +1618,7 @@
 
           </div>
 
-          <!-- OUTPUT IMAGE -->
+          <!-- OUTPUT PANEL -->
 
           <div class="output-panel">
 
@@ -1413,7 +1627,10 @@
             </h3>
 
             <p id="resultModel" aria-live="polite"></p>
-<div class="output-stage" id="outputStage">
+
+            <div class="output-stage" id="outputStage">
+
+              <!-- EMPTY OUTPUT PLACEHOLDER -->
 
               <div id="emptyOutput">
 
@@ -1441,6 +1658,31 @@
                 Upload an image to get started.
 
               </div>
+
+              <!-- OUTPUT SKELETON LOADING -->
+
+              <div class="loading-overlay"
+                   id="outputLoader"
+                   aria-hidden="true"
+                   hidden>
+
+                <div class="skeleton-image"></div>
+
+                <div class="loading-spinner"></div>
+
+                <div class="loading-title"
+                     id="loadingTitle">
+                  Enhancing image...
+                </div>
+
+                <div class="loading-description"
+                     id="loadingDescription">
+                  Please wait while the model processes your image.
+                </div>
+
+              </div>
+
+              <!-- BEFORE AND AFTER COMPARISON -->
 
               <div id="result">
 
@@ -1480,18 +1722,22 @@
 
         </div>
 
-        <p class="notice" id="modeNotice"></p>
+        <p class="notice" id="modeNotice">
+          Trained models use 256×256 inference.
+          Output is resized to match source proportions;
+          validation scores are not held-out test scores.
+        </p>
 
       </div>
 
     </div>
-
   </section>
 
-  <!-- CAPABILITIES -->
+  <!-- ==========================================
+       FEATURES
+  ========================================== -->
 
   <section id="capabilities" style="padding-top:0">
-
     <div class="container">
 
       <div class="head">
@@ -1501,8 +1747,8 @@
         <h2>Built for clear, simple use</h2>
 
         <p class="section-sub">
-          Upload and compare photographs directly
-          through your browser.
+          Upload and compare photographs directly through
+          your browser.
         </p>
 
       </div>
@@ -1589,8 +1835,8 @@
           <h3>Instant download</h3>
 
           <p>
-            Save the enhanced result with a single click
-            once processing is complete.
+            Save the enhanced result with a single click once
+            processing is complete.
           </p>
 
         </div>
@@ -1598,13 +1844,13 @@
       </div>
 
     </div>
-
   </section>
 
-  <!-- METHOD -->
+  <!-- ==========================================
+       METHOD
+  ========================================== -->
 
   <section id="method" class="band">
-
     <div class="container">
 
       <div class="head">
@@ -1614,8 +1860,7 @@
         <h2>From dark input to enhanced output</h2>
 
         <p class="section-sub">
-          An overview of how each image moves through
-          the system.
+          An overview of how each image moves through the system.
         </p>
 
       </div>
@@ -1678,10 +1923,11 @@
       </div>
 
     </div>
-
   </section>
 
-  <!-- MODEL DETAILS -->
+  <!-- ==========================================
+       TECHNICAL DETAILS
+  ========================================== -->
 
   <section id="about">
 
@@ -1703,7 +1949,10 @@
 
         <tr>
           <td>Architecture</td>
-          <td>GAN (GG-SAGC), Diffusion (DG-SAGC), Transformer (TG-SAGC)</td>
+          <td>
+            GAN (GG-SAGC), Diffusion (DG-SAGC),
+            Transformer (TG-SAGC)
+          </td>
         </tr>
 
         <tr>
@@ -1723,7 +1972,10 @@
 
         <tr>
           <td>Evaluation metrics</td>
-          <td>Transformer: 18.17 dB PSNR, 0.6768 SSIM (common 128×128 validation; held-out test pending)</td>
+          <td>
+            Transformer: 18.17 dB PSNR, 0.6768 SSIM
+            (common 128×128 validation; held-out test pending)
+          </td>
         </tr>
 
         <tr>
@@ -1741,11 +1993,10 @@
   </section>
 
   <!-- ==========================================
-       PROJECT MEMBERS: ONE HORIZONTAL ROW
-       ========================================== -->
+       PROJECT MEMBERS
+  ========================================== -->
 
   <section id="team" style="padding-top:0">
-
     <div class="container">
 
       <div class="head">
@@ -1763,8 +2014,6 @@
 
       <div class="team">
 
-        <!-- MEMBER 1 -->
-
         <div class="member">
 
           <div class="avatar">RS</div>
@@ -1780,8 +2029,6 @@
           </span>
 
         </div>
-
-        <!-- MEMBER 2 -->
 
         <div class="member">
 
@@ -1799,8 +2046,6 @@
 
         </div>
 
-        <!-- MEMBER 3 -->
-
         <div class="member">
 
           <div class="avatar">AE</div>
@@ -1817,8 +2062,6 @@
 
         </div>
 
-        <!-- MEMBER 4 -->
-
         <div class="member">
 
           <div class="avatar">SC</div>
@@ -1834,8 +2077,6 @@
           </span>
 
         </div>
-
-        <!-- MEMBER 5 -->
 
         <div class="member">
 
@@ -1856,12 +2097,13 @@
       </div>
 
     </div>
-
   </section>
 
 </main>
 
-<!-- FOOTER -->
+<!-- ==========================================
+     FOOTER
+========================================== -->
 
 <footer>
 
@@ -1898,12 +2140,7 @@
   // CONFIGURATION
   // ==========================================
 
-  // Leave empty for browser preview enhancement.
-  // Set to "/enhance" when the backend model is ready.
-
   const API_URL = "/enhance";
-
-  // Backend endpoint for HEIC/HEIF conversion.
   const CONVERT_URL = "/convert";
 
   const MAX_FILE_SIZE = 10 * 1024 * 1024;
@@ -1911,11 +2148,11 @@
   const SUPPORTED_FORMATS =
     'JPG, PNG, HEIC or HEIF, up to 10 MB';
 
+  const $ = id => document.getElementById(id);
+
   // ==========================================
   // ELEMENTS
   // ==========================================
-
-  const $ = id => document.getElementById(id);
 
   const drop = $('drop'),
         fileInput = $('file'),
@@ -1929,37 +2166,86 @@
         compare = $('compare'),
         handle = $('handle'),
         outputStage = $('outputStage'),
-        emptyOutput = $('emptyOutput');
+        emptyOutput = $('emptyOutput'),
+        modelSelect = $('modelSelect'),
+        uploadLoader = $('uploadLoader'),
+        outputLoader = $('outputLoader'),
+        loadingTitle = $('loadingTitle'),
+        loadingDescription = $('loadingDescription'),
+        dzTitle = $('dropTitle'),
+        dzSub = $('dropSubtitle');
 
   let currentFile = null;
   let originalFile = null;
   let resultBlob = null;
+
   let beforeURL = null;
   let afterURL = null;
 
   let processing = false;
   let converting = false;
 
-  const modelSelect = $('modelSelect');
- const modelNames = { transformer: 'Transformer_TGSAGC', gan: 'GAN', diffusion: 'Diffusion' };
- const modelScores = { transformer: '18.17 dB · SSIM 0.6768', gan: '17.38 dB · SSIM 0.6671', diffusion: '17.78 dB · SSIM 0.6642' };
- function updateModelInfo() {
-   $('modelHelp').textContent = (modelSelect.value === 'transformer' ? 'Recommended · ' : '') + 'Validation PSNR ' + modelScores[modelSelect.value];
- }
- updateModelInfo();
- modelSelect.addEventListener('change', () => {
-   clearOutput();
-   updateModelInfo();
-   if (currentFile) setStatus('Ready to enhance with ' + modelNames[modelSelect.value] + '.');
- });
- const dzTitle = drop.querySelector('strong');
-  const dzSub = drop.querySelector('span');
+  // ==========================================
+  // MODEL CONFIGURATION
+  // ==========================================
 
-  $('modeNotice').textContent = API_URL
+  const modelNames = {
 
-    ? 'Trained models use 256×256 inference. Output is resized to match source proportions; validation scores are not held-out test scores.'
+    transformer: 'Transformer_TGSAGC',
 
-    : 'Preview mode: the model is not yet connected. A basic brightness correction is used for layout testing only.';
+    gan: 'GAN',
+
+    diffusion: 'Diffusion'
+
+  };
+
+  const modelScores = {
+
+    transformer: '18.17 dB · SSIM 0.6768',
+
+    gan: '17.38 dB · SSIM 0.6671',
+
+    diffusion: '17.78 dB · SSIM 0.6642'
+
+  };
+
+  function updateModelInfo() {
+
+    const selectedModel = modelSelect.value;
+
+    $('modelHelp').textContent =
+
+      (selectedModel === 'transformer'
+        ? 'Recommended · '
+        : '') +
+
+      'Validation PSNR ' +
+
+      modelScores[selectedModel];
+
+  }
+
+  modelSelect.addEventListener('change', () => {
+
+    if (isBusy()) return;
+
+    clearOutput();
+
+    updateModelInfo();
+
+    if (currentFile) {
+
+      setStatus(
+
+        'Ready to enhance with ' +
+
+        modelNames[modelSelect.value] + '.'
+
+      );
+
+    }
+
+  });
 
   // ==========================================
   // STATUS MESSAGES
@@ -1985,18 +2271,111 @@
 
   }
 
+  // ==========================================
+  // NEW: LOADING STATE CONTROLLER
+  // ==========================================
+
   function updateControls() {
 
     const busy = isBusy();
 
+    // Prevent additional requests while processing.
+
     runBtn.disabled = busy || !currentFile;
+
     modelSelect.disabled = busy;
 
     resetBtn.disabled = busy;
 
     fileInput.disabled = busy;
 
+    dlBtn.disabled = busy;
+
     drop.classList.toggle('busy', busy);
+
+    drop.classList.toggle('is-converting', converting);
+
+    outputStage.classList.toggle('is-loading', busy);
+
+    // Upload overlay.
+
+    uploadLoader.hidden = !converting;
+
+    // Output skeleton loading.
+
+    outputLoader.hidden = !busy;
+
+    // Accessibility states.
+
+    drop.setAttribute('aria-busy', String(converting));
+
+    drop.setAttribute('aria-disabled', String(busy));
+
+    outputStage.setAttribute('aria-busy', String(busy));
+
+    runBtn.setAttribute('aria-busy', String(busy));
+
+    // Set loading messages based on the current process.
+
+    if (processing) {
+
+      loadingTitle.textContent =
+
+        'Enhancing with ' +
+
+        modelNames[modelSelect.value] +
+
+        '...';
+
+      loadingDescription.textContent =
+
+        'Please wait while your selected model processes the image.';
+
+    } else if (converting) {
+
+      loadingTitle.textContent =
+
+        'Preparing your image...';
+
+      loadingDescription.textContent =
+
+        'Please wait until your image is ready.';
+
+    }
+
+    // Loading button animation.
+
+    runBtn.classList.toggle('is-loading', busy);
+
+    runBtn.replaceChildren();
+
+    if (busy) {
+
+      const spinner = document.createElement('span');
+
+      spinner.className = 'loading-spinner';
+
+      spinner.setAttribute('aria-hidden', 'true');
+
+      runBtn.appendChild(spinner);
+
+    }
+
+    const buttonText = processing
+
+      ? 'Enhancing image...'
+
+      : converting
+
+        ? 'Preparing image...'
+
+        : 'Enhance Image';
+
+    runBtn.appendChild(
+
+      document.createTextNode(buttonText)
+
+    );
 
   }
 
@@ -2017,8 +2396,11 @@
   drop.addEventListener('keydown', e => {
 
     if (
+
       !isBusy() &&
+
       (e.key === 'Enter' || e.key === ' ')
+
     ) {
 
       e.preventDefault();
@@ -2071,6 +2453,8 @@
 
     const selectedFile = e.target.files[0];
 
+    // Allow the same image to be selected again.
+
     fileInput.value = '';
 
     if (!isBusy()) {
@@ -2082,10 +2466,11 @@
   });
 
   // ==========================================
-  // CLEAR OUTPUT
+  // CLEAR PREVIOUS OUTPUT
   // ==========================================
 
   function clearOutput() {
+
     $('resultModel').textContent = '';
 
     result.style.display = 'none';
@@ -2125,8 +2510,11 @@
     compare.style.aspectRatio = '';
 
     compare.classList.remove(
+
       'narrow',
+
       'very-narrow'
+
     );
 
     setPos(50);
@@ -2202,7 +2590,9 @@
         URL.revokeObjectURL(url);
 
         reject(
+
           new Error('The image could not be decoded.')
+
         );
 
       };
@@ -2214,7 +2604,7 @@
   }
 
   // ==========================================
-  // IMAGE TO PNG
+  // CONVERT DECODED IMAGE TO PNG
   // ==========================================
 
   function imageToPNG(img) {
@@ -2248,7 +2638,9 @@
           } else {
 
             reject(
+
               new Error('Could not convert image to PNG.')
+
             );
 
           }
@@ -2266,7 +2658,7 @@
   }
 
   // ==========================================
-  // BACKEND ERROR MESSAGE
+  // SERVER ERROR HANDLER
   // ==========================================
 
   async function getServerError(response) {
@@ -2283,7 +2675,7 @@
 
     } catch (err) {
 
-      // Response was not JSON.
+      // The response is not JSON.
 
     }
 
@@ -2299,7 +2691,7 @@
 
     let convertedBlob;
 
-    // Try native browser decoding first.
+    // First attempt native browser decoding.
 
     try {
 
@@ -2309,8 +2701,8 @@
 
     } catch (nativeError) {
 
-      // If native decoding fails,
-      // send the original file to the Python backend.
+      // If the browser cannot read HEIC,
+      // use the FastAPI conversion endpoint.
 
       const formData = new FormData();
 
@@ -2331,24 +2723,37 @@
       } catch (networkError) {
 
         throw new Error(
-          'Cannot connect to the HEIC conversion server. Start the FastAPI backend and open the website through it.'
+
+          'Cannot connect to the HEIC conversion server. ' +
+
+          'Start the FastAPI backend and open the website through it.'
+
         );
 
       }
 
       if (!response.ok) {
 
-        if (response.status === 404 ||
-            response.status === 405) {
+        if (
+
+          response.status === 404 ||
+
+          response.status === 405
+
+        ) {
 
           throw new Error(
+
             'The backend HEIC conversion endpoint /convert is unavailable.'
+
           );
 
         }
 
         throw new Error(
+
           await getServerError(response)
+
         );
 
       }
@@ -2357,11 +2762,18 @@
 
     }
 
-    if (!convertedBlob ||
-        convertedBlob.size === 0) {
+    if (
+
+      !convertedBlob ||
+
+      convertedBlob.size === 0
+
+    ) {
 
       throw new Error(
+
         'HEIC conversion returned an empty image.'
+
       );
 
     }
@@ -2371,7 +2783,9 @@
     if (!['image/png', 'image/jpeg'].includes(mimeType)) {
 
       throw new Error(
+
         'The converter did not return a PNG or JPG image.'
+
       );
 
     }
@@ -2384,9 +2798,9 @@
 
     const convertedName =
 
-      file.name.replace(/\.(heic|heif)$/i, '')
+      file.name.replace(/\.(heic|heif)$/i, '') +
 
-      + extension;
+      extension;
 
     return new File(
 
@@ -2395,8 +2809,11 @@
       convertedName,
 
       {
+
         type: mimeType,
+
         lastModified: Date.now()
+
       }
 
     );
@@ -2417,11 +2834,13 @@
 
     const heicFile = isHEIC(file);
 
+    // Validate image format.
+
     if (!heicFile && !isStandardImage(file)) {
 
       setStatus(
 
-        'Unsupported format. Please upload JPG, PNG, HEIC or HEIF.',
+        'Unsupported format. Please upload JPG, JPEG, PNG, HEIC or HEIF.',
 
         'error'
 
@@ -2430,6 +2849,8 @@
       return;
 
     }
+
+    // Validate upload size.
 
     if (file.size > MAX_FILE_SIZE) {
 
@@ -2465,11 +2886,11 @@
 
     originalFile = file;
 
+    // Start the upload loading animation.
+
     converting = true;
 
     resetBtn.style.display = 'inline-block';
-
-    updateControls();
 
     dzTitle.textContent = file.name;
 
@@ -2480,6 +2901,10 @@
       : (file.size / 1024).toFixed(1) + ' KB';
 
     dzSub.textContent = originalSize + ' selected';
+
+    setStatus('Preparing your image...');
+
+    updateControls();
 
     try {
 
@@ -2494,6 +2919,8 @@
       } else {
 
         setStatus('Reading image...');
+
+        // Normalize JPG and JPEG MIME types.
 
         if (
 
@@ -2516,8 +2943,11 @@
             file.name,
 
             {
+
               type: mimeType,
+
               lastModified: file.lastModified
+
             }
 
           );
@@ -2529,6 +2959,8 @@
         }
 
       }
+
+      // Verify that the image can be decoded.
 
       const loadedImage = await loadImage(currentFile);
 
@@ -2604,6 +3036,8 @@
 
     } finally {
 
+      // Always stop the loading animation.
+
       converting = false;
 
       updateControls();
@@ -2659,9 +3093,6 @@
       return;
 
     }
-
-    // Enlarge small images and reduce large images.
-    // Preserve the original aspect ratio.
 
     const scale = Math.min(
 
@@ -2723,19 +3154,40 @@
 
     }
 
-    processing = true;
+    const selectedModel = modelSelect.value;
 
-    updateControls();
+    // Start processing.
+
+    processing = true;
 
     clearOutput();
 
-    const selectedModel = modelSelect.value;
-    setStatus('Processing with ' + modelNames[selectedModel] + '...');
+    setStatus(
+
+      'Processing with ' +
+
+      modelNames[selectedModel] +
+
+      '...'
+
+    );
+
+    // Display loading overlay and skeleton.
+
+    updateControls();
 
     try {
 
-      resultBlob = await callModel(originalFile || currentFile, selectedModel);
-      $('resultModel').textContent = 'Model used: ' + modelNames[selectedModel];
+      // Send the original uploaded image to the backend.
+      // Converted images are used for browser preview.
+
+      resultBlob = await callModel(
+
+        originalFile || currentFile,
+
+        selectedModel
+
+      );
 
       beforeURL = URL.createObjectURL(currentFile);
 
@@ -2745,6 +3197,8 @@
 
       imgAfter.src = afterURL;
 
+      // Keep loading visible until both images are decoded.
+
       await Promise.all([
 
         imgBefore.decode(),
@@ -2752,6 +3206,12 @@
         imgAfter.decode()
 
       ]);
+
+      $('resultModel').textContent =
+
+        'Model used: ' +
+
+        modelNames[selectedModel];
 
       emptyOutput.style.display = 'none';
 
@@ -2767,7 +3227,9 @@
 
       setStatus(
 
-        modelNames[selectedModel] + ' enhancement complete.',
+        modelNames[selectedModel] +
+
+        ' enhancement complete.',
 
         'success'
 
@@ -2789,16 +3251,20 @@
 
     } finally {
 
+      // Stop loading even if the request fails.
+
       processing = false;
 
       updateControls();
+
+      adjustImageSize();
 
     }
 
   });
 
   // ==========================================
-  // BACKEND CONNECTION
+  // BACKEND MODEL CONNECTION
   // ==========================================
 
   async function callModel(file, modelId) {
@@ -2806,15 +3272,32 @@
     const fd = new FormData();
 
     fd.append('image', file, file.name);
+
     fd.append('model', modelId);
 
-    const res = await fetch(API_URL, {
+    let res;
 
-      method: 'POST',
+    try {
 
-      body: fd
+      res = await fetch(API_URL, {
 
-    });
+        method: 'POST',
+
+        body: fd
+
+      });
+
+    } catch (err) {
+
+      throw new Error(
+
+        'Cannot connect to the enhancement server. ' +
+
+        'Please check whether the backend is running.'
+
+      );
+
+    }
 
     if (!res.ok) {
 
@@ -2848,7 +3331,7 @@
 
   dlBtn.addEventListener('click', () => {
 
-    if (!resultBlob || !afterURL) {
+    if (isBusy() || !resultBlob || !afterURL) {
 
       return;
 
@@ -2876,7 +3359,15 @@
 
     a.download =
 
-      'enlighten_' + modelSelect.value + '_' + baseName + extension;
+      'enlighten_' +
+
+      modelSelect.value +
+
+      '_' +
+
+      baseName +
+
+      extension;
 
     document.body.appendChild(a);
 
@@ -2921,7 +3412,7 @@
   });
 
   // ==========================================
-  // BEFORE / AFTER COMPARISON SLIDER
+  // BEFORE AND AFTER SLIDER
   // ==========================================
 
   function setPos(pct) {
@@ -2964,7 +3455,7 @@
 
   compare.addEventListener('pointerdown', e => {
 
-    if (e.button !== 0) {
+    if (e.button !== 0 || isBusy()) {
 
       return;
 
@@ -3143,8 +3634,10 @@
   })();
 
   // ==========================================
-  // INITIALIZE
+  // INITIALIZE APPLICATION
   // ==========================================
+
+  updateModelInfo();
 
   updateControls();
 
